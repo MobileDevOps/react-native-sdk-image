@@ -41,11 +41,6 @@ RUN case "$(dpkg --print-architecture)" in \
     && npm cache clean --force \
     && node --version
 
-# Docker Desktop for Mac can report mounted files with a different case, for example
-# React/renderer instead of react/renderer. Clang warns about it, and React Native turns
-# warnings into errors. CMake adds these flags to the C++ flags of the app.
-ENV CXXFLAGS="-Wno-nonportable-include-path"
-
 # Install the SDK packages that new React Native apps use, so that builds don't download them:
 # - the NDK and Build Tools versions that React Native defines for its apps
 # - the default Build Tools and CMake versions of the Android Gradle Plugin, which are used

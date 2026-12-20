@@ -15,13 +15,14 @@ Run this in the root folder of your React Native project:
 
 ```sh
 docker run --rm -v "$PWD:/home/mobiledevops/app" \
+  -v /home/mobiledevops/app/node_modules \
   mobiledevops/react-native-sdk-image:0.89.1 \
   bash -c "npm ci && cd android && ./gradlew assembleRelease"
 ```
 
 The build output is in your project folder, for example in `android/app/build/outputs/apk/release`. The container runs as `root`, so on a Linux host the created files belong to `root`.
 
-`npm ci` replaces your `node_modules` folder with the packages for Linux. Run it again on your machine if you continue to work there.
+The second `-v` keeps the `node_modules` folder of the container in a temporary volume, so your own `node_modules` folder doesn't change. On a Mac the volume is required: without it, the build of native modules can fail with `non-portable path to file`, because the file system of the Mac is not case-sensitive.
 
 ## What's inside
 
@@ -133,6 +134,7 @@ Corepack is enabled. It runs Yarn and pnpm in the version of the `packageManager
 
 ```sh
 docker run --rm -v "$PWD:/home/mobiledevops/app" \
+  -v /home/mobiledevops/app/node_modules \
   mobiledevops/react-native-sdk-image:0.89.1 \
   bash -c "yarn install --immutable && cd android && ./gradlew assembleRelease"
 ```
@@ -175,10 +177,6 @@ Some Linux tools only exist for x86_64: the Hermes compiler of React Native, the
   ```
 
 The React Native Gradle plugin doesn't support the Hermes compiler on arm64 Linux and stops release builds with `OS not recognized`. The arm64 image sets `REACT_NATIVE_OVERRIDE_HERMES_DIR` to a [script](hermesc.js) that runs the compiler of your app, so you don't have to change your project.
-
-## Build on a Mac
-
-Docker Desktop can report the files of a mounted project with a different case, and Clang then stops with `non-portable path to file`. The image turns this warning off with `CXXFLAGS=-Wno-nonportable-include-path`. If you set your own `CXXFLAGS`, add this option.
 
 ## Development
 
