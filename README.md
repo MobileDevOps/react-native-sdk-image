@@ -176,6 +176,10 @@ Some Linux tools only exist for x86_64: the Hermes compiler of React Native, the
 
 The React Native Gradle plugin doesn't support the Hermes compiler on arm64 Linux and stops release builds with `OS not recognized`. The arm64 image sets `REACT_NATIVE_OVERRIDE_HERMES_DIR` to a [script](hermesc.js) that runs the compiler of your app, so you don't have to change your project.
 
+## Build on a Mac
+
+Docker Desktop can report the files of a mounted project with a different case, and Clang then stops with `non-portable path to file`. The image turns this warning off with `CXXFLAGS=-Wno-nonportable-include-path`. If you set your own `CXXFLAGS`, add this option.
+
 ## Development
 
 | Command | Description |

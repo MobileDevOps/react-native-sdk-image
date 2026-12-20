@@ -20,7 +20,9 @@ ENV COREPACK_ENABLE_DOWNLOAD_PROMPT="0"
 RUN apt-get -qq update \
     && apt-get -qqy --no-install-recommends install openjdk-17-jdk-headless > /dev/null \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* \
-    && ln -s "/usr/lib/jvm/java-17-openjdk-$(dpkg --print-architecture)" /usr/lib/jvm/jdk-17
+    && ln -s "/usr/lib/jvm/java-17-openjdk-$(dpkg --print-architecture)" /usr/lib/jvm/jdk-17 \
+    && update-alternatives --set java "$(readlink -f /usr/lib/jvm/jdk-17/bin/java)" \
+    && update-alternatives --set javac "$(readlink -f /usr/lib/jvm/jdk-17/bin/javac)"
 ENV JAVA_HOME="/usr/lib/jvm/jdk-17"
 
 # Install Node.js with npm
@@ -38,6 +40,11 @@ RUN case "$(dpkg --print-architecture)" in \
     && corepack enable \
     && npm cache clean --force \
     && node --version
+
+# Docker Desktop for Mac can report mounted files with a different case, for example
+# React/renderer instead of react/renderer. Clang warns about it, and React Native turns
+# warnings into errors. CMake adds these flags to the C++ flags of the app.
+ENV CXXFLAGS="-Wno-nonportable-include-path"
 
 # Install the SDK packages that new React Native apps use, so that builds don't download them:
 # - the NDK and Build Tools versions that React Native defines for its apps

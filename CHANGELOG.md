@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). The versions
 - OpenJDK 17 as default Java version
 - Android NDK 28.2.13676358, CMake 3.22.1 and Build Tools 36.0.0
 - Release builds with Hermes on arm64
+- Builds of projects that are mounted from a Mac
 
 [Unreleased]: https://github.com/MobileDevOps/react-native-sdk-image/compare/0.89.1...HEAD
 [0.89.1]: https://github.com/MobileDevOps/react-native-sdk-image/releases/tag/0.89.1

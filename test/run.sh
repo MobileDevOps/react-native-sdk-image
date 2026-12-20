@@ -4,6 +4,7 @@ set -euo pipefail
 
 uname -m
 java -version
+java -version 2>&1 | grep 'version "17\.'
 node --version
 npm --version
 yarn --version
