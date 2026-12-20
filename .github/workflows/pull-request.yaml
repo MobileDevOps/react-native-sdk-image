@@ -1,0 +1,31 @@
+name: Pull Request
+
+on:
+  pull_request:
+    branches:
+      - master
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pull-request:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v7
+      # The arm64 image runs the x86_64 only SDK binaries via emulation
+      - name: Set up QEMU
+        if: runner.arch == 'ARM64'
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: amd64
+      - run: make test
